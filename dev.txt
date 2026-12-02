@@ -313,6 +313,23 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Full seed_all command — all models, all Surat (2026-12-02):
+  - New properties/management/commands/seed_all.py — idempotent, covers everything seed_demo doesn't:
+    - billing: 3 Plans (Free/Basic/Pro)
+    - users: +3 brokers, +2 builders, +4 clients (all Surat, Indian names/phones)
+    - properties: +10 across PENDING/ACTIVE/SOLD/INACTIVE statuses, PG + commercial shop/office
+      types added, localities Katargam/Varachha/Dumas/Palanpur now used
+    - properties.Project: 4 builder projects (upcoming/ongoing/completed, varied completion %)
+    - billing: 3 Subscriptions (1 Pro, 2 Basic) + matching paid Invoices; rest stay on
+      implicit Free plan
+    - properties.Inquiry: 8 client inquiries across active listings
+    - properties.SavedProperty: 10 client saves
+    - control.AdminLog: 2 sample activity-feed entries
+  - Verified: idempotent re-run (no dupes), Django check clean, all 5 role dashboards +
+    billing page 200 OK, new user logins verified
+  - test_user.txt updated with extra broker/builder/client credentials + seed command docs
+  - Run order: seed_demo first (cities/localities/base broker), then seed_all
+
 [DONE] Deep bug/security/performance audit + fixes (2026-12-02):
   SECURITY:
   - FIXED: City Admin IDOR — Approve/Reject listing + Verify/Suspend/Reinstate broker views had

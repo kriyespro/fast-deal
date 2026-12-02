@@ -26,12 +26,27 @@ Client (Demo):
   password: test1234
   dashboard: /dashboard/client/
 
+Extra Seeded Users (from `python3 manage.py seed_all`, password shown per row):
+  Brokers (password: broker1234):
+    priya.broker@propsurat.in, anil.broker@propsurat.in, meera.broker@propsurat.in
+  Builders (password: test1234):
+    mahesh.builder@propsurat.in, nikhil.builder@propsurat.in
+  Clients (password: test1234):
+    sneha.client@propsurat.in, vikas.client@propsurat.in, pooja.client@propsurat.in, arjun.client@propsurat.in
+
 Django Admin (built-in, for dev):
   URL: http://127.0.0.1:8000/sd/
 
 Dev Server:
   python3 durga.py          ← clears cache + starts server
   python3 manage.py runserver 8000
+
+Seed Data:
+  python3 manage.py seed_demo   ← cities/localities/base broker + 8 ACTIVE properties
+  python3 manage.py seed_all    ← full dataset: plans, extra brokers/builders/clients,
+                                   properties in every status, builder projects,
+                                   inquiries, saved properties, subscriptions/invoices,
+                                   admin log. Idempotent, safe to re-run.
 
 URLs:
   Home:     http://127.0.0.1:8000/

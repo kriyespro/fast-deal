@@ -313,6 +313,47 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Make fast-deal deployable on sd-pass-server platform (2026-12-02):
+  Investigated sd-pass-server (read-only, no changes made there per instruction) to find
+  what its Django-app deploy pipeline (apps/deployments/django_deploy.py +
+  flask_runner/runner.py) actually requires from an uploaded project:
+    - Injects DB creds as DATABASE_URL (+ DATABASE_*/PG* vars) — fast-deal's settings.py
+      only read discrete DB_* vars, so Postgres creds were never picked up (would've
+      silently stayed on SQLite inside the project's own venv/filesystem).
+    - Never provisions Redis for a student app, and strips all host env vars down to a
+      tiny allowlist + whatever's injected — fast-deal's old REDIS_URL default
+      ('redis://localhost:6379/0') would always be attempted once DEBUG=False, with
+      nothing listening there on that platform.
+    - Runs manage.py migrate + collectstatic, single gunicorn worker, auto-detects
+      core.wsgi:application from manage.py's DJANGO_SETTINGS_MODULE — all already
+      compatible, no changes needed.
+    - Zip limits (500 files / 50MB), security-scan patterns (subprocess shell=True,
+      os.system) — fast-deal is well within limits and has neither pattern.
+  FIXED (core/settings.py):
+    - DATABASES now prefers DATABASE_URL (via new django-environ dependency) when set,
+      falling back to the existing discrete DB_* vars (current VPS deploy, unchanged)
+      then SQLite (local dev, unchanged).
+    - REDIS_URL is now opt-in (default '', was defaulting to an always-attempted
+      'redis://localhost:6379/0'). Without it: locmem cache + database-backed sessions
+      (correct regardless of worker count — unlike cache-sessions on a per-process
+      locmem cache). This also fixes a latent bug: production previously always tried
+      Redis even if REDIS_URL was never actually configured on a given host.
+    - Verified backward compatible: current VPS docker-compose deploy already must set
+      REDIS_URL=redis://redis:6379/0 explicitly in .env.production for the existing
+      'redis' service (not localhost) to be reachable at all, so this changes nothing
+      there — only makes the "forgot to set it" case safe instead of broken.
+  requirements.txt: +django-environ==0.11.2 (DSN parsing; already pre-installed on
+    sd-pass-server's own runner for Django projects, but fast-deal needs it for local
+    dev and its own VPS deploy too).
+  Verified: manage.py check clean, DATABASE_URL + REDIS_URL parse correctly in both
+    states, db-backed session login flow works end-to-end, all public routes 200 OK.
+  To actually deploy: create a Django-type Project on sd-pass-server, upload a ZIP of
+  this repo (db.sqlite3/media/staticfiles excluded — not needed, platform provisions
+  its own Postgres), then set on the project's Environment page: SECRET_KEY (strong
+  value), DEBUG=False (critical — defaults True if unset), CSRF_TRUSTED_ORIGINS=https://
+  <assigned domain>. DATABASE_URL/ALLOWED_HOSTS are handled automatically by the
+  platform. Nothing else needed — no changes made to sd-pass-server itself.
+
 [DONE] Full seed_all command — all models, all Surat (2026-12-02):
   - New properties/management/commands/seed_all.py — idempotent, covers everything seed_demo doesn't:
     - billing: 3 Plans (Free/Basic/Pro)

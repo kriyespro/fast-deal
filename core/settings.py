@@ -67,7 +67,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 
 # --- Database ---
-if config('DB_ENGINE', default='sqlite') == 'django.db.backends.postgresql':
+# DATABASE_URL (the django-environ/dj-database-url DSN convention) wins when
+# present — this is what hosting platforms that provision a DB per-app
+# inject automatically (e.g. sd-pass-server's own student-Django pipeline).
+# Falls back to discrete DB_* vars (this project's own VPS docker-compose
+# deploy), then SQLite for local dev.
+_database_url = config('DATABASE_URL', default='')
+if _database_url:
+    import environ
+    DATABASES = {'default': environ.Env.db_url_config(_database_url)}
+    DATABASES['default']['CONN_MAX_AGE'] = 60
+elif config('DB_ENGINE', default='sqlite') == 'django.db.backends.postgresql':
     DATABASES = {
         'default': {
             'ENGINE': config('DB_ENGINE'),
@@ -87,26 +97,34 @@ else:
         }
     }
 
-# --- Cache + Sessions via Redis ---
-REDIS_URL = config('REDIS_URL', default='redis://localhost:6379/0')
+# --- Cache + Sessions ---
+# Redis is opt-in: only used when REDIS_URL is explicitly configured (shared
+# cache across workers, so cache-backed sessions are safe). Without it, fall
+# back to locmem cache + database-backed sessions — correct regardless of
+# worker count, unlike cache-backed sessions on a per-process locmem cache,
+# and avoids ever silently trying an unconfigured default Redis address.
+REDIS_URL = config('REDIS_URL', default='')
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': REDIS_URL,
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-        },
-        'KEY_PREFIX': 'propsurat',
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': REDIS_URL,
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            },
+            'KEY_PREFIX': 'propsurat',
+        }
     }
-} if not DEBUG or config('REDIS_URL', default=None) else {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+    SESSION_CACHE_ALIAS = 'default'
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
     }
-}
-
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-SESSION_CACHE_ALIAS = 'default'
+    SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 # --- Auth ---
 AUTH_USER_MODEL = 'users.User'

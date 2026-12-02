@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     'properties',
     'control',
     'billing',
+    'branding',
 ]
 
 MIDDLEWARE = [

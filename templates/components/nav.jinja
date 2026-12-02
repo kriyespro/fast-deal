@@ -2,17 +2,20 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
             <a href="{{ url('home') }}" class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-orange rounded-lg flex items-center justify-center">
-                    <i class="ph-bold ph-buildings text-white text-base"></i>
-                </div>
-                <span class="font-outfit font-bold text-xl text-navy">Prop<span class="text-orange">Surat</span></span>
+                {% set settings = site_settings() %}
+                {% if settings.logo %}
+                    <img src="{{ settings.logo.url }}" alt="{{ settings.site_name }}" class="h-8 w-8 rounded-lg object-cover">
+                {% else %}
+                    <div class="w-8 h-8 bg-orange rounded-lg flex items-center justify-center">
+                        <i class="ph-bold ph-buildings text-white text-base"></i>
+                    </div>
+                {% endif %}
+                <span class="font-outfit font-bold text-xl text-navy">{{ settings.site_name }}</span>
             </a>
             <div class="hidden md:flex items-center gap-7">
-                <a href="{{ url('listings') }}" class="nav-link {% if request.resolver_match.url_name == 'listings' %}nav-link-active{% endif %}">Buy</a>
-                <a href="{{ url('agents') }}" class="nav-link {% if request.resolver_match.url_name == 'agents' %}nav-link-active{% endif %}">Brokers</a>
-                <a href="{{ url('neighborhoods') }}" class="nav-link {% if request.resolver_match.url_name == 'neighborhoods' %}nav-link-active{% endif %}">Localities</a>
-                <a href="{{ url('blog') }}" class="nav-link {% if request.resolver_match.url_name == 'blog' %}nav-link-active{% endif %}">Blog</a>
-                <a href="{{ url('about') }}" class="nav-link {% if request.resolver_match.url_name == 'about' %}nav-link-active{% endif %}">About</a>
+                {% for item in menu_items() %}
+                <a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %} class="nav-link {% if request.path == item.url %}nav-link-active{% endif %}">{{ item.label }}</a>
+                {% endfor %}
             </div>
             <div class="hidden md:flex items-center gap-3">
                 {% if request.user.is_authenticated %}
@@ -36,11 +39,9 @@
         </div>
     </div>
     <div x-show="mobileMenu" x-transition class="md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1">
-        <a href="{{ url('listings') }}" class="block py-2.5 text-slate-700 text-sm">Buy</a>
-        <a href="{{ url('agents') }}" class="block py-2.5 text-slate-700 text-sm">Brokers</a>
-        <a href="{{ url('neighborhoods') }}" class="block py-2.5 text-slate-700 text-sm">Localities</a>
-        <a href="{{ url('blog') }}" class="block py-2.5 text-slate-700 text-sm">Blog</a>
-        <a href="{{ url('about') }}" class="block py-2.5 text-slate-700 text-sm">About</a>
+        {% for item in menu_items() %}
+        <a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %} class="block py-2.5 text-slate-700 text-sm">{{ item.label }}</a>
+        {% endfor %}
         <div class="flex gap-2 pt-2">
             {% if request.user.is_authenticated %}
                 {% if request.user.role == 'broker' %}{% set dash_url = url('dashboard_broker') %}

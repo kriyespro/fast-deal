@@ -13,10 +13,14 @@ def url(name, *args, **kwargs):
 
 
 def environment(**options):
+    from branding.services import get_site_settings, get_active_menu_items
+
     env = Environment(**options)
     env.globals.update({
         'static': _static,
         'url': url,
         'get_messages': messages.get_messages,
+        'site_settings': get_site_settings,
+        'menu_items': get_active_menu_items,
     })
     return env

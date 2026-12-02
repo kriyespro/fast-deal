@@ -1,0 +1,41 @@
+<div class="space-y-2">
+    {% for item in menu_items %}
+    <form hx-post="{{ url('branding:menu_update', item.pk) }}" hx-target="#menu-items-list" hx-swap="innerHTML"
+          class="flex flex-wrap items-center gap-2 p-2 border border-slate-100 rounded-xl">
+        {{ csrf_input }}
+        <input type="text" name="label" value="{{ item.label }}" placeholder="Label"
+               class="w-28 rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+        <input type="text" name="url" value="{{ item.url }}" placeholder="/path/ or https://..."
+               class="flex-1 min-w-[160px] rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+        <input type="number" name="order" value="{{ item.order }}"
+               class="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+        <label class="flex items-center gap-1.5 text-xs text-slate-600">
+            <input type="checkbox" name="is_active" {% if item.is_active %}checked{% endif %}> Active
+        </label>
+        <label class="flex items-center gap-1.5 text-xs text-slate-600">
+            <input type="checkbox" name="open_in_new_tab" {% if item.open_in_new_tab %}checked{% endif %}> New tab
+        </label>
+        <button type="submit" class="btn btn-outline text-xs">Save</button>
+        <button type="submit" hx-post="{{ url('branding:menu_delete', item.pk) }}" class="btn btn-red text-xs">Delete</button>
+    </form>
+    {% else %}
+    <p class="text-sm text-muted">No menu items yet — add one below.</p>
+    {% endfor %}
+</div>
+
+<form hx-post="{{ url('branding:menu_create') }}" hx-target="#menu-items-list" hx-swap="innerHTML"
+      class="flex flex-wrap items-center gap-2 p-2 mt-3 border border-dashed border-slate-300 rounded-xl">
+    {{ csrf_input }}
+    <input type="text" name="label" placeholder="Label (e.g. Buy)" required
+           class="w-28 rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+    <input type="text" name="url" placeholder="/path/ or https://..." required
+           class="flex-1 min-w-[160px] rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+    <input type="number" name="order" value="0"
+           class="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+    <label class="flex items-center gap-1.5 text-xs text-slate-600">
+        <input type="checkbox" name="is_active" checked> Active
+    </label>
+    <button type="submit" class="btn btn-primary text-xs">
+        <i class="ph-bold ph-plus"></i> Add Menu Item
+    </button>
+</form>

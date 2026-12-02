@@ -121,6 +121,10 @@
         </a>
 
         <div class="mc-sidebar-section">Platform</div>
+        <a href="{{ url('branding:settings') }}"
+           class="mc-sidebar-link {% if request.resolver_match.app_name == 'branding' %}active{% endif %}">
+            <i class="ph-bold ph-palette"></i> Branding
+        </a>
         <a href="{{ url('home') }}" class="mc-sidebar-link" target="_blank">
             <i class="ph-bold ph-arrow-square-out"></i> View Site
         </a>

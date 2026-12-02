@@ -1,0 +1,74 @@
+{% extends 'control/base_control.jinja' %}
+
+{% block title %}Branding | Mission Control{% endblock %}
+{% block page_title %}Branding{% endblock %}
+
+{% block content %}
+
+{% macro field(f) %}
+<div>
+    <label class="text-sm font-medium text-slate-700">{{ f.label }}</label>
+    {{ f }}
+    {% if f.errors %}<p class="text-xs text-red-600 mt-1">{{ f.errors|join(', ') }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% if saved %}
+<div class="mb-6 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
+    ✓ Branding saved — changes are live on the site now.
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="space-y-6">
+    {{ csrf_input }}
+
+    <div class="mc-card">
+        <h3 class="font-outfit font-semibold text-navy mb-4">Logo &amp; Identity</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {{ field(form.site_name) }}
+            {{ field(form.tagline) }}
+            {{ field(form.logo) }}
+            {{ field(form.favicon) }}
+        </div>
+    </div>
+
+    <div class="mc-card">
+        <h3 class="font-outfit font-semibold text-navy mb-4">Homepage Banner</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {{ field(form.banner_image) }}
+            {{ field(form.banner_headline) }}
+            {{ field(form.banner_subheadline) }}
+            <div class="md:col-span-2">{{ field(form.banner_subtext) }}</div>
+        </div>
+    </div>
+
+    <div class="mc-card">
+        <h3 class="font-outfit font-semibold text-navy mb-4">Footer</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">{{ field(form.footer_description) }}</div>
+            {{ field(form.footer_phone) }}
+            {{ field(form.footer_email) }}
+            <div class="md:col-span-2">{{ field(form.footer_address) }}</div>
+            {{ field(form.social_facebook) }}
+            {{ field(form.social_instagram) }}
+            {{ field(form.social_twitter) }}
+            {{ field(form.social_linkedin) }}
+            {{ field(form.social_youtube) }}
+            {{ field(form.copyright_text) }}
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        <i class="ph-bold ph-floppy-disk"></i> Save Branding
+    </button>
+</form>
+
+<div class="mc-card mt-6" id="menu-items-section">
+    <h3 class="font-outfit font-semibold text-navy mb-1">Top Menu</h3>
+    <p class="text-xs text-muted mb-4">Links shown in the site's main navigation bar.</p>
+    <div id="menu-items-list">
+        {% include 'control/partials/_menu_items.jinja' %}
+    </div>
+</div>
+
+{% endblock %}

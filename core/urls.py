@@ -10,6 +10,7 @@ handler500 = lambda request: render(request, '500.jinja', status=500)
 urlpatterns = [
     path('sd/', admin.site.urls),
     path('admin/', include('control.urls', namespace='control')),
+    path('admin/branding/', include('branding.urls', namespace='branding')),
     path('', include('users.urls')),
     path('', include('pages.urls')),
     path('', include('properties.urls')),

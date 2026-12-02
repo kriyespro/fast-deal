@@ -83,9 +83,10 @@
 {% block content %}
 <!-- ═══════════════ HERO ═══════════════ -->
 <div class="relative min-h-screen flex items-center" style="min-height: 680px;">
+    {% set settings = site_settings() %}
     <div class="absolute inset-0 z-0">
-        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
-             alt="Beautiful Home" class="w-full h-full object-cover">
+        <img src="{{ settings.banner_image.url if settings.banner_image else 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85' }}"
+             alt="{{ settings.banner_headline }}" class="w-full h-full object-cover">
         <div class="absolute inset-0 hero-overlay"></div>
     </div>
 
@@ -95,11 +96,11 @@
                 <i class="ph-fill ph-seal-check"></i> RERA Verified Properties
             </div>
             <h1 class="font-outfit text-4xl sm:text-5xl md:text-6xl font-900 text-white leading-tight mb-4">
-                Apna Ghar Dhundo<br/>
-                <span class="text-gradient">Sahi Deal Ke Saath</span>
+                {{ settings.banner_headline }}<br/>
+                <span class="text-gradient">{{ settings.banner_subheadline }}</span>
             </h1>
             <p class="text-white/80 text-lg md:text-xl mb-8 leading-relaxed max-w-2xl">
-                Surat ka trusted property portal — Vesu se Adajan, Athwa se Pal. Verified listings, RERA brokers. Broker se milao, ghar dhundo!
+                {{ settings.banner_subtext }}
             </p>
 
             <!-- Search Panel -->

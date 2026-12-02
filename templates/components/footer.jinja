@@ -3,21 +3,27 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
             <div class="lg:col-span-2">
+                {% set settings = site_settings() %}
                 <div class="flex items-center gap-2.5 mb-4">
-                    <div class="w-10 h-10 rounded-xl bg-orange flex items-center justify-center">
-                        <i class="ph-fill ph-house-line text-white text-xl"></i>
-                    </div>
+                    {% if settings.logo %}
+                        <img src="{{ settings.logo.url }}" alt="{{ settings.site_name }}" class="w-10 h-10 rounded-xl object-cover">
+                    {% else %}
+                        <div class="w-10 h-10 rounded-xl bg-orange flex items-center justify-center">
+                            <i class="ph-fill ph-house-line text-white text-xl"></i>
+                        </div>
+                    {% endif %}
                     <div>
-                        <span class="font-outfit text-xl font-800 text-white">Prop<span class="text-orange">Surat</span></span>
-                        <div class="text-[9px] font-semibold tracking-[.15em] uppercase text-white/40">Surat Property Portal</div>
+                        <span class="font-outfit text-xl font-800 text-white">{{ settings.site_name }}</span>
+                        <div class="text-[9px] font-semibold tracking-[.15em] uppercase text-white/40">{{ settings.tagline }}</div>
                     </div>
                 </div>
-                <p class="text-white/50 text-sm leading-relaxed mb-5">Surat ka trusted multi-broker property portal — Vesu se Adajan, Athwa se Pal. 1 sheher, 1 goal: Aapka Apna Ghar.</p>
+                <p class="text-white/50 text-sm leading-relaxed mb-5">{{ settings.footer_description }}</p>
                 <div class="flex gap-3">
-                    <a href="#" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-facebook-logo"></i></a>
-                    <a href="#" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-instagram-logo"></i></a>
-                    <a href="#" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-twitter-logo"></i></a>
-                    <a href="#" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-youtube-logo"></i></a>
+                    {% if settings.social_facebook %}<a href="{{ settings.social_facebook }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-facebook-logo"></i></a>{% endif %}
+                    {% if settings.social_instagram %}<a href="{{ settings.social_instagram }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-instagram-logo"></i></a>{% endif %}
+                    {% if settings.social_twitter %}<a href="{{ settings.social_twitter }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-twitter-logo"></i></a>{% endif %}
+                    {% if settings.social_linkedin %}<a href="{{ settings.social_linkedin }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-linkedin-logo"></i></a>{% endif %}
+                    {% if settings.social_youtube %}<a href="{{ settings.social_youtube }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-youtube-logo"></i></a>{% endif %}
                 </div>
             </div>
             <div>
@@ -67,7 +73,7 @@
             </div>
         </div>
         <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-white/30">
-            <span>© 2026 PropSurat. All rights reserved. Surat · Gujarat · RERA Compliant.</span>
+            <span>{{ site_settings().copyright_text }}</span>
             <div class="flex gap-5">
                 <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
                 <a href="#" class="hover:text-white transition-colors">Terms of Use</a>

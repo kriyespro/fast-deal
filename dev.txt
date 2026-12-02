@@ -313,6 +313,37 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Admin-editable branding: logo, banner, footer, menu (2026-12-02):
+  REQUEST: all site branding (logo, homepage banner, footer, top nav menu) must be
+  editable by admin with no server/file access — previously all hardcoded in templates.
+  NEW APP: branding/ —
+  - SiteSettings (singleton, pk=1 always, .load() get_or_create): site_name, tagline,
+    logo, favicon, banner_image/headline/subheadline/subtext, footer_description,
+    footer_phone/email/address, social_facebook/instagram/twitter/linkedin/youtube,
+    copyright_text. All fields have sensible defaults matching the original hardcoded
+    copy, so nothing changes visually until an admin edits something.
+  - MenuItem (label, url, order, is_active, open_in_new_tab) — drives the top nav.
+    Migration 0002 seeds 5 default rows (Buy/Brokers/Localities/Blog/About → the exact
+    URLs the old hardcoded nav used) so an existing deployment's nav doesn't go blank
+    the moment this migration runs.
+  - services.py: get_site_settings()/get_active_menu_items(), cached (TTL 300s),
+    invalidate_branding_cache() called on every save from Mission Control.
+  - core/jinja2.py: registered site_settings() and menu_items() as Jinja2 globals, so
+    ANY template can call them directly with no per-view context wiring.
+  MISSION CONTROL UI (global_admin/staff only, reuses control.views.ControlAccessMixin):
+  - New "Branding" sidebar entry → /admin/branding/ — one form for logo/banner/footer/
+    social fields (multipart upload), plus an HTMX-managed Top Menu table (add/edit/
+    delete menu items inline, no page reload).
+  WIRED INTO LIVE SITE: templates/components/nav.jinja (logo + nav links now loop over
+  menu_items()), templates/components/footer.jinja (logo/tagline/
+  description/social icons/copyright), templates/pages/index.jinja (hero banner image/
+  headline/subtext), templates/base.jinja (favicon link tag if set).
+  Verified: Mission Control branding page loads, settings form save + menu item
+  create/update/delete all round-trip correctly via Django test client, homepage then
+  reflects the saved values (checked site_name/tagline/banner headline/copyright text
+  all appear in the rendered HTML), reset test data back to defaults after, zero
+  regressions across all 5 role dashboards + every public route (all still 200 OK).
+
 [DONE] Mission Control: on-demand Seed Demo Data button (2026-12-02):
   PROBLEM: property.krizn.com (sd-pass-server deploy) never got seed_demo/seed_all run
   against it at all — that only happens via deploy.sh on the separate VPS deploy, which

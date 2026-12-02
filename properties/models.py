@@ -70,7 +70,7 @@ class Property(models.Model):
     description = models.TextField(blank=True)
     property_type = models.CharField(max_length=30, choices=PropertyType.choices, default=PropertyType.APARTMENT)
     listing_type = models.CharField(max_length=10, choices=ListingType.choices, default=ListingType.SALE)
-    status = models.CharField(max_length=20, choices=PropertyStatus.choices, default=PropertyStatus.PENDING)
+    status = models.CharField(max_length=20, choices=PropertyStatus.choices, default=PropertyStatus.PENDING, db_index=True)
 
     # Location
     city = models.ForeignKey(City, on_delete=models.SET_NULL, null=True, related_name='properties')
@@ -106,7 +106,7 @@ class Property(models.Model):
     amenities = models.TextField(blank=True, help_text='Comma separated: Gym,Pool,Parking')
 
     # Meta
-    is_featured = models.BooleanField(default=False)
+    is_featured = models.BooleanField(default=False, db_index=True)
     views_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -117,6 +117,7 @@ class PropertyDetailView(View):
 @method_decorator(login_required, name='dispatch')
 class ToggleSaveView(View):
     def post(self, request, pk):
+        get_object_or_404(Property, pk=pk)
         saved = toggle_saved_property(request.user, pk)
         return render(request, 'partials/_save_btn.jinja', {
             'property_pk': pk,
@@ -221,8 +222,15 @@ class AddPropertyImagesView(View):
 
 @method_decorator(login_required, name='dispatch')
 class AddProjectView(View):
+    def _deny(self):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+
     def get(self, request):
+        from users.models import Role
         from billing.services import can_add_project
+        if request.user.role not in (Role.BUILDER, Role.GLOBAL_ADMIN):
+            self._deny()
         allowed, limit = can_add_project(request.user)
         if not allowed:
             return HttpResponse(
@@ -239,7 +247,10 @@ class AddProjectView(View):
         })
 
     def post(self, request):
+        from users.models import Role
         from billing.services import can_add_project
+        if request.user.role not in (Role.BUILDER, Role.GLOBAL_ADMIN):
+            self._deny()
         allowed, limit = can_add_project(request.user)
         if not allowed:
             return HttpResponse(

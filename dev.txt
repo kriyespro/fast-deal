@@ -313,6 +313,48 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Deep bug/security/performance audit + fixes (2026-12-02):
+  SECURITY:
+  - FIXED: City Admin IDOR — Approve/Reject listing + Verify/Suspend/Reinstate broker views had
+    no city scope check. A city_admin could POST directly to any pk across ANY city, not just
+    their assigned_city. Added _require_city_admin_scope() in pages/views.py; global_admin
+    still bypasses (support access), city_admin now 403s outside their city. Verified with
+    cross-city test (403) + same-city test (200).
+  - FIXED: AddProjectView had no role check — any logged-in user (client/city_admin/etc) could
+    POST /builder/project/add/ and create a Project as themselves. Added BUILDER/GLOBAL_ADMIN
+    role check matching AddPropertyView. Verified: client GET → 403, builder GET → 200.
+  - FIXED: ToggleSaveView didn't validate property exists — bad pk caused IntegrityError (500)
+    instead of 404. Added get_object_or_404 check. Verified: /property/9999/save/ → 404.
+  BUGS:
+  - FIXED: Featured-properties cache invalidation key mismatch — create_property_with_images()
+    and approve_property() deleted cache key 'featured_prop_ids_v2_{n}' but get_featured_properties()
+    actually caches under 'featured_prop_ids_surat_v1_{n}'. New/approved listings never busted
+    the featured cache (silently stale up to 5 min). Unified both to the real key prefix.
+  - FIXED: PropertyFilterForm had no min_price field even though get_active_properties() reads
+    filters.get('min_price') — min-price filter was silently dead on /listings/.
+  - FIXED: "4+ BHK" filter did exact match (bedrooms=4) instead of bedrooms__gte=4, excluding
+    5+ BHK listings from the "4+" filter.
+  PERFORMANCE:
+  - Added db_index=True to Property.status, Property.is_featured, User.role — all three are
+    filtered on every listings/dashboard/admin-stats query and had no index (non-FK columns).
+    Migrations 0004 (properties) + 0003 (users) shown to user, confirmed, applied.
+  - Verified no N+1 query issues in templates — existing prefetch_related/select_related usage
+    (get_active_properties, get_city_brokers, etc.) already covers broker/profile/images access.
+  Reviewed and found OK (no changes needed): CSRF wiring (csrf_input in every HTMX form), no
+  |safe/mark_safe XSS exposure in templates, no secrets committed to git (fastdeal-ci4-not-check/
+  .env.production is legacy CodeIgniter placeholder values, not real), register form role
+  choices correctly exclude city_admin/global_admin (no privilege escalation).
+
+[DONE] Fresh env bootstrap + run app (2026-12-02):
+  - Fresh checkout: db.sqlite3 was 0 bytes, decouple/whitenoise/django-htmx not installed
+  - Installed missing deps via pip --user (requirements.txt pins too old for Python 3.14/Pillow build;
+    used already-present newer Django 5.2.18 / Pillow 12.3 instead — pins need updating separately)
+  - Ran migrate (confirmed with user first, no new migration files) — all apps migrated OK
+  - Ran seed_demo + seed_images — 8 properties, 30 images, broker@propsurat.in created
+  - Created missing test users: admin@propsurat.in (superuser), cityadmin@propsurat.in (assigned Surat),
+    builder@propsurat.in, client@propsurat.in — all match test_user.txt
+  - Server running: python3 durga.py 8000 → all public routes 200 OK
+
 [DONE] Surat-only website (2026-07-14):
   - Home: Pan India / Popular Cities → Surat Coverage / Popular Localities
     (Vesu, Adajan, Athwa, Piplod, Pal, City Light, Althan, Dumas)

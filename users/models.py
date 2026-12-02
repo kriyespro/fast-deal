@@ -32,7 +32,7 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=150)
-    role = models.CharField(max_length=20, choices=Role.choices, default=Role.CLIENT)
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.CLIENT, db_index=True)
     phone = models.CharField(max_length=15, blank=True)
     is_active = models.BooleanField(default=True)
     is_verified = models.BooleanField(default=False)

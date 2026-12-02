@@ -166,14 +166,34 @@ class DashboardAdminView(View):
         return render(request, self.template_name, context)
 
 
+def _require_city_admin_scope(request):
+    """City admins may only act within their assigned city; global admins bypass.
+    Returns the assigned City, or None if the caller is a global admin (no scoping needed).
+    Raises PermissionDenied if the caller has no access at all."""
+    from users.models import Role
+    from django.core.exceptions import PermissionDenied
+    if request.user.role == Role.GLOBAL_ADMIN:
+        return None
+    if request.user.role != Role.CITY_ADMIN:
+        raise PermissionDenied
+    profile = getattr(request.user, 'profile', None)
+    city = profile.assigned_city if profile else None
+    if not city:
+        raise PermissionDenied
+    return city
+
+
 @method_decorator(login_required, name='dispatch')
 class ApproveListingView(View):
     def post(self, request, pk):
-        from users.models import Role
-        if request.user.role not in (Role.CITY_ADMIN, Role.GLOBAL_ADMIN):
-            from django.http import HttpResponseForbidden
-            return HttpResponseForbidden()
+        from django.core.exceptions import PermissionDenied
+        from django.shortcuts import get_object_or_404
+        from properties.models import Property
         from properties.services import approve_property
+        city = _require_city_admin_scope(request)
+        if city and not Property.objects.filter(pk=pk, city=city).exists():
+            raise PermissionDenied
+        get_object_or_404(Property, pk=pk)
         prop = approve_property(pk)
         return render(request, 'partials/_city_listing_row.jinja', {'property': prop})
 
@@ -181,11 +201,14 @@ class ApproveListingView(View):
 @method_decorator(login_required, name='dispatch')
 class RejectListingView(View):
     def post(self, request, pk):
-        from users.models import Role
-        if request.user.role not in (Role.CITY_ADMIN, Role.GLOBAL_ADMIN):
-            from django.http import HttpResponseForbidden
-            return HttpResponseForbidden()
+        from django.core.exceptions import PermissionDenied
+        from django.shortcuts import get_object_or_404
+        from properties.models import Property
         from properties.services import reject_property
+        city = _require_city_admin_scope(request)
+        if city and not Property.objects.filter(pk=pk, city=city).exists():
+            raise PermissionDenied
+        get_object_or_404(Property, pk=pk)
         prop = reject_property(pk)
         return render(request, 'partials/_city_listing_row.jinja', {'property': prop})
 
@@ -193,11 +216,11 @@ class RejectListingView(View):
 @method_decorator(login_required, name='dispatch')
 class VerifyBrokerView(View):
     def post(self, request, pk):
-        from users.models import Role
-        if request.user.role not in (Role.CITY_ADMIN, Role.GLOBAL_ADMIN):
-            from django.http import HttpResponseForbidden
-            return HttpResponseForbidden()
-        from properties.services import verify_broker
+        from django.core.exceptions import PermissionDenied
+        from properties.services import get_city_brokers, verify_broker
+        city = _require_city_admin_scope(request)
+        if city and not get_city_brokers(city).filter(pk=pk).exists():
+            raise PermissionDenied
         broker = verify_broker(pk)
         return render(request, 'partials/_city_broker_row.jinja', {'broker': broker})
 
@@ -205,11 +228,11 @@ class VerifyBrokerView(View):
 @method_decorator(login_required, name='dispatch')
 class SuspendBrokerView(View):
     def post(self, request, pk):
-        from users.models import Role
-        if request.user.role not in (Role.CITY_ADMIN, Role.GLOBAL_ADMIN):
-            from django.http import HttpResponseForbidden
-            return HttpResponseForbidden()
-        from properties.services import suspend_broker
+        from django.core.exceptions import PermissionDenied
+        from properties.services import get_city_brokers, suspend_broker
+        city = _require_city_admin_scope(request)
+        if city and not get_city_brokers(city).filter(pk=pk).exists():
+            raise PermissionDenied
         broker = suspend_broker(pk)
         return render(request, 'partials/_city_broker_row.jinja', {'broker': broker})
 
@@ -217,10 +240,10 @@ class SuspendBrokerView(View):
 @method_decorator(login_required, name='dispatch')
 class ReinstateBrokerView(View):
     def post(self, request, pk):
-        from users.models import Role
-        if request.user.role not in (Role.CITY_ADMIN, Role.GLOBAL_ADMIN):
-            from django.http import HttpResponseForbidden
-            return HttpResponseForbidden()
-        from properties.services import reinstate_broker
+        from django.core.exceptions import PermissionDenied
+        from properties.services import get_city_brokers, reinstate_broker
+        city = _require_city_admin_scope(request)
+        if city and not get_city_brokers(city).filter(pk=pk).exists():
+            raise PermissionDenied
         broker = reinstate_broker(pk)
         return render(request, 'partials/_city_broker_row.jinja', {'broker': broker})

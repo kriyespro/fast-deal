@@ -50,7 +50,11 @@ def get_active_properties(filters=None, list_view=True):
     if property_type:
         qs = qs.filter(property_type=property_type)
     if bedrooms:
-        qs = qs.filter(bedrooms=int(bedrooms))
+        bedrooms = int(bedrooms)
+        if bedrooms >= 4:
+            qs = qs.filter(bedrooms__gte=bedrooms)
+        else:
+            qs = qs.filter(bedrooms=bedrooms)
     if min_price:
         qs = qs.filter(price__gte=min_price)
     if max_price:
@@ -172,7 +176,7 @@ def create_property_with_images(broker, cleaned_data, image_files):
                 order=idx,
             )
             added += 1
-        cache.delete_many([f'featured_prop_ids_v2_{n}' for n in (5, 6, 8)])
+        cache.delete_many([f'featured_prop_ids_surat_v1_{n}' for n in (5, 6, 8)])
         return prop, added
 
 
@@ -281,7 +285,7 @@ def get_city_brokers(city):
 
 def approve_property(pk):
     Property.objects.filter(pk=pk).update(status=PropertyStatus.ACTIVE)
-    cache.delete_many([f'featured_prop_ids_v2_{n}' for n in (5, 6, 8)])
+    cache.delete_many([f'featured_prop_ids_surat_v1_{n}' for n in (5, 6, 8)])
     return Property.objects.select_related('broker', 'locality', 'city').get(pk=pk)
 
 

@@ -143,4 +143,5 @@ class PropertyFilterForm(forms.Form):
         required=False,
         choices=[('', 'Any BHK'), ('1', '1 BHK'), ('2', '2 BHK'), ('3', '3 BHK'), ('4', '4+ BHK')]
     )
+    min_price = forms.DecimalField(required=False, min_value=0)
     max_price = forms.DecimalField(required=False, min_value=0)

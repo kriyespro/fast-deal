@@ -11,6 +11,7 @@ urlpatterns = [
     path('contact/', views.ContactView.as_view(), name='contact'),
     path('blog/', views.BlogView.as_view(), name='blog'),
     path('blog/<int:pk>/', views.BlogDetailView.as_view(), name='blog_detail'),
+    path('dashboard/', views.DashboardRedirectView.as_view(), name='dashboard'),
     path('dashboard/client/', views.DashboardClientView.as_view(), name='dashboard_client'),
     path('dashboard/broker/', views.DashboardBrokerView.as_view(), name='dashboard_broker'),
     path('dashboard/builder/', views.DashboardBuilderView.as_view(), name='dashboard_builder'),

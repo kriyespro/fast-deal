@@ -313,6 +313,14 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Add bare /dashboard/ redirect (2026-12-02):
+  - 404 reported on live site for GET /dashboard — only role-specific routes existed
+    (/dashboard/client/, /dashboard/broker/, /dashboard/builder/, /dashboard/admin/).
+  - Added DashboardRedirectView (pages/views.py) + path('dashboard/', ...) in
+    pages/urls.py, reusing users/views.py's ROLE_DASHBOARD_MAP to send each logged-in
+    user to their own dashboard; anonymous users go to /login/?next=/dashboard/.
+  - Verified all 5 roles + anonymous redirect correctly.
+
 [DONE] Make fast-deal deployable on sd-pass-server platform (2026-12-02):
   Investigated sd-pass-server (read-only, no changes made there per instruction) to find
   what its Django-app deploy pipeline (apps/deployments/django_deploy.py +

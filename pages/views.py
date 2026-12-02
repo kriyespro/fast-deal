@@ -14,6 +14,16 @@ class PageView(View):
         return {}
 
 
+@method_decorator(login_required, name='dispatch')
+class DashboardRedirectView(View):
+    """Bare /dashboard/ → the logged-in user's own role-specific dashboard."""
+
+    def get(self, request):
+        from users.views import ROLE_DASHBOARD_MAP
+        url_name = ROLE_DASHBOARD_MAP.get(request.user.role, 'home')
+        return redirect(url_name)
+
+
 class HomeView(PageView):
     template_name = 'pages/index.jinja'
 

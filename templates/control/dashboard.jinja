@@ -5,6 +5,21 @@
 
 {% block content %}
 
+<!-- Seed demo data (useful on a freshly-provisioned DB with no data yet) -->
+<div class="mc-card mb-6 flex items-center justify-between gap-4 flex-wrap">
+    <div>
+        <h3 class="font-outfit font-semibold text-navy">Seed Demo Data</h3>
+        <p class="text-xs text-muted mt-0.5">Populates cities, demo users, properties, projects, billing plans — safe to re-run (idempotent).</p>
+    </div>
+    <form hx-post="{{ url('control:seed_data') }}" hx-target="#seed-result" hx-swap="innerHTML">
+        {{ csrf_input }}
+        <button type="submit" class="btn btn-primary text-sm">
+            <i class="ph-bold ph-plant"></i> Seed Demo Data
+        </button>
+    </form>
+    <div id="seed-result" class="w-full"></div>
+</div>
+
 <!-- Live stats — auto-refresh every 30s -->
 <div hx-get="{{ url('control:stats_card') }}"
      hx-trigger="every 30s"

@@ -92,3 +92,30 @@ class ActivityFeedView(ControlAccessMixin, View):
     def get(self, request):
         recent_logs = get_recent_admin_logs(20)
         return render(request, 'control/partials/_activity_feed.jinja', {'recent_logs': recent_logs})
+
+
+class SeedDataView(ControlAccessMixin, View):
+    """Run seed_demo + seed_all on demand — for deployments (e.g. a fresh
+    platform-provisioned database) where no deploy script auto-seeds on
+    release. Runs in a background thread: seed_images' bundled-photo copy
+    plus fallback network downloads can run past a short gunicorn request
+    timeout on some hosts, so the request returns immediately instead of
+    blocking on it."""
+
+    def post(self, request):
+        import threading
+        from django.core.management import call_command
+
+        def _run():
+            try:
+                call_command('seed_demo')
+                call_command('seed_all')
+            except Exception:
+                pass
+
+        threading.Thread(target=_run, daemon=True).start()
+        log_admin_action(
+            request.user, 'other', details='Triggered seed_demo + seed_all',
+            ip=get_client_ip(request),
+        )
+        return render(request, 'control/partials/_seed_result.jinja')

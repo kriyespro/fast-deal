@@ -313,6 +313,27 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Mission Control: on-demand Seed Demo Data button (2026-12-02):
+  PROBLEM: property.krizn.com (sd-pass-server deploy) never got seed_demo/seed_all run
+  against it at all — that only happens via deploy.sh on the separate VPS deploy, which
+  doesn't exist in this platform's pipeline (it only runs migrate + collectstatic).
+  No way to run arbitrary management commands from that platform's UI either.
+  FIXED: added a "Seed Demo Data" button to Mission Control's dashboard
+  (control/views.py SeedDataView, control/urls.py seed-data/, templates/control/
+  dashboard.jinja + partials/_seed_result.jinja) — global_admin/staff only
+  (ControlAccessMixin, same as every other Mission Control view). Runs
+  `seed_demo` then `seed_all` in a background thread rather than inline in the
+  request — seed_images' bundled-photo copy + network fallback can run past a
+  short gunicorn request timeout (sd-pass-server's runner defaults to 30s), so
+  the request returns immediately with a "started, refresh in ~1 min" message
+  instead of risking a 502/timeout. Logged to AdminLog (action='other').
+  Verified: dashboard loads, POST triggers seeding, counts stay correct and
+  non-duplicated on repeat clicks (both commands are idempotent via
+  get_or_create), all public routes still 200 OK.
+  Use this on ANY deployment (property.krizn.com, a fresh sd-pass-server redeploy,
+  a new VPS, etc.) to populate demo data with no shell/SSH access needed — just
+  log in as global_admin → Mission Control → "Seed Demo Data".
+
 [DONE] Fix superuser login showing client dashboard + crash on blank full_name (2026-12-02):
   ROOT CAUSE: sd-pass-server's "Set/Reset Django Superadmin" feature creates the account
   via a generic script (flask_runner/runner.py _SUPERUSER_SCRIPT) that runs

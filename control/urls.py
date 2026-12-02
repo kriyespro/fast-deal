@@ -10,4 +10,5 @@ urlpatterns = [
     path('stop-impersonate/', views.StopImpersonateView.as_view(), name='stop_impersonate'),
     path('stats/', views.StatsCardView.as_view(), name='stats_card'),
     path('activity/', views.ActivityFeedView.as_view(), name='activity_feed'),
+    path('seed-data/', views.SeedDataView.as_view(), name='seed_data'),
 ]

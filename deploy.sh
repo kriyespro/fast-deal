@@ -15,7 +15,13 @@ fi
 ln -sfn .env.production .env
 
 echo "=== PropSurat Deploy (compose project: $PROJECT) ==="
+_PRE_PULL_HEAD="$(git rev-parse HEAD)"
 git pull origin main
+if [ -z "${DEPLOY_SH_REEXEC:-}" ] && [ "$_PRE_PULL_HEAD" != "$(git rev-parse HEAD)" ]; then
+  echo "=== deploy.sh (or other files) changed — re-executing updated script ==="
+  export DEPLOY_SH_REEXEC=1
+  exec bash "$0" "$@"
+fi
 
 # Live site is propsurat-web-1 on 8882 — free the port if an old sibling container holds it
 # (only stop the web image that owns 8882; keep propsurat-db/redis)

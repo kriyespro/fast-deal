@@ -316,7 +316,7 @@
                     {% if property.broker %}
                     <div class="flex items-center gap-4 mb-6">
                         <div class="w-14 h-14 rounded-full bg-orange flex items-center justify-center font-outfit font-bold text-white text-xl">
-                            {{ property.broker.full_name[0] | upper }}
+                            {{ property.broker.initial | upper }}
                         </div>
                         <div>
                             <h4 class="text-slate-900 font-bold">{{ property.broker.full_name }}</h4>

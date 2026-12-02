@@ -313,6 +313,35 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Fix superuser login showing client dashboard + crash on blank full_name (2026-12-02):
+  ROOT CAUSE: sd-pass-server's "Set/Reset Django Superadmin" feature creates the account
+  via a generic script (flask_runner/runner.py _SUPERUSER_SCRIPT) that runs
+  User.objects.get_or_create(email=...) directly, then sets is_staff/is_superuser/
+  is_active/password — bypassing UserManager.create_superuser() entirely. That left
+  role at its model default ('client') instead of 'global_admin', AND full_name blank
+  (never set by that script at all).
+  Effects: (1) logging in redirected to the client dashboard instead of Mission Control,
+  since all routing keys off request.user.role, not is_staff/is_superuser.
+  (2) client dashboard (and 13 other templates) crashed on request.user.full_name[0]
+  — indexing an empty string raises IndexError — which is what looked like "broken
+  style" (an error page, not a CSS issue).
+  FIXED (users/models.py):
+  - User.save() now self-corrects role to GLOBAL_ADMIN whenever is_superuser=True,
+    however the row was created (covers this platform's script, createsuperuser,
+    direct ORM, anything) — also correctly extends update_fields when passed (e.g.
+    Django's own update_last_login on every login) so the correction actually persists.
+  - Added User.initial property (safe first-character fallback: full_name → email →
+    '?') and replaced all 14 template occurrences of the crash-prone
+    `full_name[0]` pattern (dashboard_client/broker/builder/admin, billing pages,
+    property_detail, control panel templates) with it.
+  Verified: simulated the exact platform script against a fresh user — role
+  self-corrects to global_admin, .initial falls back to 'a' (from email) instead of
+  crashing, full login→/dashboard/→/dashboard/admin/→/admin/ redirect chain works,
+  all 5 existing role logins + public routes still 200 OK.
+  ACTION NEEDED on sd-pass-server for the already-broken account: use "Reset
+  Superadmin Password" once after this deploy lands — that re-runs the same script,
+  which now self-corrects the role on that save.
+
 [DONE] Add bare /dashboard/ redirect (2026-12-02):
   - 404 reported on live site for GET /dashboard — only role-specific routes existed
     (/dashboard/client/, /dashboard/broker/, /dashboard/builder/, /dashboard/admin/).

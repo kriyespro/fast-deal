@@ -67,6 +67,25 @@ class User(AbstractBaseUser, PermissionsMixin):
     def is_global_admin(self):
         return self.role == Role.GLOBAL_ADMIN
 
+    @property
+    def initial(self):
+        """First character for avatar badges — safe even if full_name/email is blank."""
+        source = self.full_name or self.email or '?'
+        return source[0]
+
+    def save(self, *args, **kwargs):
+        # Some deployment platforms provision a Django superuser directly via
+        # get_user_model().objects.get_or_create(email=...) + is_superuser=True,
+        # bypassing UserManager.create_superuser() (and its role=GLOBAL_ADMIN
+        # default) entirely. Self-correct here so is_superuser always implies
+        # the right in-app role, however the row was created.
+        if self.is_superuser and self.role != Role.GLOBAL_ADMIN:
+            self.role = Role.GLOBAL_ADMIN
+            update_fields = kwargs.get('update_fields')
+            if update_fields is not None:
+                kwargs['update_fields'] = {*update_fields, 'role'}
+        super().save(*args, **kwargs)
+
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')

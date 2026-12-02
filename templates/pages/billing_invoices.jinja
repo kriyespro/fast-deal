@@ -16,7 +16,7 @@
     <div class="px-5 py-4 border-b border-white/10">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-orange flex items-center justify-center font-outfit font-bold text-white text-lg">
-                {{ request.user.full_name[0] | upper }}
+                {{ request.user.initial | upper }}
             </div>
             <div>
                 <div class="text-white text-sm font-semibold">{{ request.user.full_name }}</div>

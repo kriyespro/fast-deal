@@ -313,6 +313,33 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Fix branding logo save crash — FileNotFoundError on stale FieldFile (2026-12-04):
+  PRODUCTION ERROR (property.krizn.com): FileNotFoundError at /admin/branding/ —
+  "[Errno 2] No such file or directory: '/app/data/sites/531/media/branding/
+  final_IQ1OEMI.png'", raised in branding.views.BrandingSettingsView.
+  ROOT CAUSE: my own clean_logo()/clean_favicon()/clean_banner_image() (added in the
+  previous size-limit fix) called f.size on cleaned_data[field_name] unconditionally.
+  When the admin submits the branding form WITHOUT choosing a new file (e.g. just
+  editing text fields), Django's FileField.clean() hands back the EXISTING, already-
+  saved FieldFile — not a fresh upload. FieldFile.size stats the file on disk via
+  FileSystemStorage.size(), and this site's logo field already pointed at a file
+  that no longer exists (branding/final_IQ1OEMI.png) — so .size raised
+  FileNotFoundError, crashing every future save attempt (even ones not touching the
+  logo at all) with a 500, not just the logo upload itself.
+  FIXED (branding/forms.py _clean_image): only run the size check when
+  field_name is actually in self.files (a genuine new upload this request) —
+  skips it entirely for a carried-over existing FieldFile, matching the actual
+  intent (limit new uploads, don't re-validate what's already stored).
+  Verified: reproduced the exact crash locally (pointed SiteSettings.logo at a
+  nonexistent filename, resaved without touching the file field — confirmed it
+  500'd before the fix), confirmed the fix saves cleanly (200, success banner)
+  in that same broken state, and re-confirmed both still work correctly — a
+  genuine new oversized upload is still rejected with the "5MB or smaller"
+  error, and a genuine new normal upload still saves fine.
+  NOTE for user: the existing logo reference on property.krizn.com is still
+  pointing at a missing file — cosmetic only now (broken image icon), fixed by
+  re-uploading a logo or ticking "Clear" on the Branding page once this deploys.
+
 [DONE] Branding deep-check: image size validation + visible form-error banner (2026-12-04):
   REPORT: "logo not able to save" on admin dashboard Branding page.
   DEEP CHECK: re-verified every step end to end via Django test client — multipart

@@ -313,6 +313,34 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Branding deep-check: image size validation + visible form-error banner (2026-12-04):
+  REPORT: "logo not able to save" on admin dashboard Branding page.
+  DEEP CHECK: re-verified every step end to end via Django test client — multipart
+  upload, form save, FileSystemStorage write, cache invalidation, /media/ serving,
+  nav/footer re-render all round-trip correctly for a normal logo file. Checked
+  URL routing (no catch-all pattern shadows /media/), CSS (no rule hides the file
+  input), base_control.jinja (no form nesting around the content block), and
+  sd-pass-server's redeploy pipeline (read-only check, not modified) — it already
+  copies MEDIA_ROOT into the new staging dir on every redeploy, so uploads aren't
+  wiped. No code-level bug reproduced with a normal-sized image locally.
+  FOUND + FIXED two real gaps that explain the symptom in practice:
+  - No file-size limit on logo/favicon/banner_image. A large image could be
+    silently rejected by a proxy/gunicorn layer before Django even saw it, or
+    pass but time out — looks exactly like "nothing happened." Added a 5MB cap
+    with a clear ValidationError (branding/forms.py clean_logo/clean_favicon/
+    clean_banner_image).
+  - If ANY other field on the form failed validation (e.g. a malformed email/
+    URL), the page reloaded with no green "saved" banner and only a small
+    inline red error next to that one field — easy to miss, and the browser
+    never resubmits a previously-chosen file input, so the logo selection was
+    silently dropped too. Added a prominent red error-summary banner at the
+    top of control/branding.jinja listing every field that failed, so a
+    failed save is now impossible to miss.
+  Verified: valid logo still saves+displays correctly; a real >5MB image now
+  shows "Image must be 5MB or smaller" in the new top banner instead of
+  silently not saving; normal save path and all public/dashboard routes still
+  200 OK afterward.
+
 [DONE] Admin-editable branding: logo, banner, footer, menu (2026-12-02):
   REQUEST: all site branding (logo, homepage banner, footer, top nav menu) must be
   editable by admin with no server/file access — previously all hardcoded in templates.

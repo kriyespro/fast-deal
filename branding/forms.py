@@ -4,9 +4,25 @@ from .models import SiteSettings, MenuItem
 
 INPUT = 'mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-orange-500'
 FILE_INPUT = 'mt-1 w-full text-sm'
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 
 class SiteSettingsForm(forms.ModelForm):
+    def _clean_image(self, field_name):
+        f = self.cleaned_data.get(field_name)
+        if f and hasattr(f, 'size') and f.size > MAX_IMAGE_BYTES:
+            raise forms.ValidationError('Image must be 5MB or smaller.')
+        return f
+
+    def clean_logo(self):
+        return self._clean_image('logo')
+
+    def clean_favicon(self):
+        return self._clean_image('favicon')
+
+    def clean_banner_image(self):
+        return self._clean_image('banner_image')
+
     class Meta:
         model = SiteSettings
         exclude = ('updated_at',)

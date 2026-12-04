@@ -17,6 +17,15 @@
 <div class="mb-6 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
     ✓ Branding saved — changes are live on the site now.
 </div>
+{% elif form.errors %}
+<div class="mb-6 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
+    ✗ Not saved — fix the error(s) below:
+    <ul class="list-disc ml-5 mt-1 font-normal">
+        {% for name, errors in form.errors.items() %}
+        <li>{{ form[name].label if name != '__all__' else 'Form' }}: {{ errors|join(', ') }}</li>
+        {% endfor %}
+    </ul>
+</div>
 {% endif %}
 
 <form method="post" enctype="multipart/form-data" class="space-y-6">

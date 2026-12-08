@@ -18,6 +18,11 @@
                     </div>
                 </div>
                 <p class="text-white/50 text-sm leading-relaxed mb-5">{{ settings.footer_description }}</p>
+                <div class="space-y-2 text-sm text-white/50 mb-5">
+                    {% if settings.footer_phone %}<div class="flex items-center gap-2"><i class="ph-fill ph-phone text-orange"></i><a href="tel:{{ settings.footer_phone }}" class="hover:text-white transition-colors">{{ settings.footer_phone }}</a></div>{% endif %}
+                    {% if settings.footer_email %}<div class="flex items-center gap-2"><i class="ph-fill ph-envelope text-orange"></i><a href="mailto:{{ settings.footer_email }}" class="hover:text-white transition-colors">{{ settings.footer_email }}</a></div>{% endif %}
+                    {% if settings.footer_address %}<div class="flex items-center gap-2"><i class="ph-fill ph-map-pin text-orange"></i><span>{{ settings.footer_address }}</span></div>{% endif %}
+                </div>
                 <div class="flex gap-3">
                     {% if settings.social_facebook %}<a href="{{ settings.social_facebook }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-facebook-logo"></i></a>{% endif %}
                     {% if settings.social_instagram %}<a href="{{ settings.social_instagram }}" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-orange transition-all"><i class="ph-fill ph-instagram-logo"></i></a>{% endif %}

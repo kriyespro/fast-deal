@@ -313,6 +313,18 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Branding: footer contact fields never rendered + raise/compress image cap (2026-12-08):
+  BUG 1: footer_phone/footer_email/footer_address saved fine in admin but
+  never showed on site — footer.jinja only ever wired logo/tagline/
+  description/social icons; contact fields had no markup at all (never
+  built, not a caching bug). Added phone/email/address block to
+  components/footer.jinja (tel:/mailto: links, each conditional).
+  BUG 2: 5MB image cap too tight for mobile camera photos. Raised cap to
+  10MB AND added branding/services.py:compress_image() — resizes any
+  upload over 2000px longest side + re-encodes (JPEG quality 85) before
+  save, so typical phone photos land far under the cap instead of just
+  being rejected less often. Wired into branding/forms.py's _clean_image.
+
 [DONE] Fix homepage nav bypassing branding system (2026-12-08):
   BUG: branding logo/site_name/tagline/menu saved fine in DB and admin form
   reflected it, but homepage nav never changed. ROOT CAUSE: templates/pages/

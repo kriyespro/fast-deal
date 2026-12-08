@@ -1,23 +1,29 @@
 from django import forms
 
 from .models import SiteSettings, MenuItem
+from .services import compress_image
 
 INPUT = 'mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-orange-500'
 FILE_INPUT = 'mt-1 w-full text-sm'
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 
 class SiteSettingsForm(forms.ModelForm):
     def _clean_image(self, field_name):
         f = self.cleaned_data.get(field_name)
-        # Only check size for a file actually uploaded this request. When the
-        # admin submits without choosing a new file, cleaned_data holds the
+        # Only touch a file actually uploaded this request. When the admin
+        # submits without choosing a new file, cleaned_data holds the
         # existing, already-saved FieldFile instead — stat'ing .size on that
         # hits the filesystem and raises FileNotFoundError if the on-disk
         # file is ever missing (e.g. a stale/orphaned reference), crashing
         # every future save, not just a size check.
-        if field_name in self.files and f and f.size > MAX_IMAGE_BYTES:
-            raise forms.ValidationError('Image must be 5MB or smaller.')
+        if field_name in self.files and f:
+            if f.size > MAX_IMAGE_BYTES:
+                raise forms.ValidationError('Image must be 10MB or smaller.')
+            try:
+                f = compress_image(f)
+            except Exception:
+                pass
         return f
 
     def clean_logo(self):

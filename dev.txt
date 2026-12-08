@@ -313,6 +313,21 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Admin-editable page content: About + Contact (2026-12-08):
+  New pages.PageContent model (slug + body_html) — one row per static page.
+  Mission Control "Page Content" (sidebar, /admin/pages/) edits raw HTML
+  for /about/ and /contact/, each its own save form. templates/pages/
+  about.jinja + contact.jinja trimmed to {{ page_content|safe }} inside
+  {% block content %}, keeping page-specific <style>/title blocks.
+  Seed migration (0002_seed_page_content) freezes the exact current
+  markup as the default row so nothing changes until an admin edits it —
+  the 3 {{ url(...) }} calls in about.jinja and its cities_list loop were
+  resolved to literal paths since stored body_html is raw HTML, not
+  re-run through Jinja. Cached like branding (pages/services.py,
+  300s TTL, invalidated on save).
+  Scope: whole-body rich-HTML edit (admin's choice over per-field CMS) —
+  trusted/staff-only input, rendered with |safe.
+
 [DONE] Branding: footer contact fields never rendered + raise/compress image cap (2026-12-08):
   BUG 1: footer_phone/footer_email/footer_address saved fine in admin but
   never showed on site — footer.jinja only ever wired logo/tagline/

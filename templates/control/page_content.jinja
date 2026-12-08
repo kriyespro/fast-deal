@@ -1,0 +1,59 @@
+{% extends 'control/base_control.jinja' %}
+
+{% block title %}Page Content | Mission Control{% endblock %}
+{% block page_title %}Page Content{% endblock %}
+
+{% block content %}
+
+<p class="text-sm text-muted mb-6">
+    Raw HTML for each page's body — replaces everything below the header. Saved content is trusted and rendered
+    as-is, so only edit this if you're comfortable with HTML.
+</p>
+
+<div class="mc-card mb-6">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="font-outfit font-semibold text-navy">About — /about/</h3>
+        <a href="https://propsurat.com/about/" target="_blank" class="text-xs text-orange hover:underline">View page</a>
+    </div>
+    {% if saved_slug == 'about' %}
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
+        ✓ Saved — changes are live now.
+    </div>
+    {% elif about_form.errors %}
+    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
+        ✗ Not saved — {{ about_form.body_html.errors|join(', ') }}
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url('pages_admin:page_content_save', 'about') }}">
+        {{ csrf_input }}
+        {{ about_form.body_html }}
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="ph-bold ph-floppy-disk"></i> Save About
+        </button>
+    </form>
+</div>
+
+<div class="mc-card">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="font-outfit font-semibold text-navy">Contact — /contact/</h3>
+        <a href="https://propsurat.com/contact/" target="_blank" class="text-xs text-orange hover:underline">View page</a>
+    </div>
+    {% if saved_slug == 'contact' %}
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
+        ✓ Saved — changes are live now.
+    </div>
+    {% elif contact_form.errors %}
+    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
+        ✗ Not saved — {{ contact_form.body_html.errors|join(', ') }}
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url('pages_admin:page_content_save', 'contact') }}">
+        {{ csrf_input }}
+        {{ contact_form.body_html }}
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="ph-bold ph-floppy-disk"></i> Save Contact
+        </button>
+    </form>
+</div>
+
+{% endblock %}

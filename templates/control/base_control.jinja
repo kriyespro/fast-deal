@@ -125,6 +125,10 @@
            class="mc-sidebar-link {% if request.resolver_match.app_name == 'branding' %}active{% endif %}">
             <i class="ph-bold ph-palette"></i> Branding
         </a>
+        <a href="{{ url('pages_admin:page_content') }}"
+           class="mc-sidebar-link {% if request.resolver_match.app_name == 'pages_admin' %}active{% endif %}">
+            <i class="ph-bold ph-file-text"></i> Page Content
+        </a>
         <a href="{{ url('home') }}" class="mc-sidebar-link" target="_blank">
             <i class="ph-bold ph-arrow-square-out"></i> View Site
         </a>

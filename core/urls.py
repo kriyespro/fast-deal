@@ -11,6 +11,7 @@ urlpatterns = [
     path('sd/', admin.site.urls),
     path('admin/', include('control.urls', namespace='control')),
     path('admin/branding/', include('branding.urls', namespace='branding')),
+    path('admin/pages/', include('pages.admin_urls', namespace='pages_admin')),
     path('', include('users.urls')),
     path('', include('pages.urls')),
     path('', include('properties.urls')),

@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 from django.views import View
 
+from control.views import ControlAccessMixin
+
 
 class PageView(View):
     template_name = None
@@ -55,9 +57,19 @@ class NeighborhoodsView(PageView):
 class AboutView(PageView):
     template_name = 'pages/about.jinja'
 
+    def get_context(self, request, **kwargs):
+        from .services import get_page_content
+        from .models import PageContent
+        return {'page_content': get_page_content(PageContent.ABOUT)}
+
 
 class ContactView(PageView):
     template_name = 'pages/contact.jinja'
+
+    def get_context(self, request, **kwargs):
+        from .services import get_page_content
+        from .models import PageContent
+        return {'page_content': get_page_content(PageContent.CONTACT)}
 
 
 class BlogView(PageView):
@@ -257,3 +269,44 @@ class ReinstateBrokerView(View):
             raise PermissionDenied
         broker = reinstate_broker(pk)
         return render(request, 'partials/_city_broker_row.jinja', {'broker': broker})
+
+
+class PageContentEditView(ControlAccessMixin, View):
+    """Mission Control: edit the rich-HTML body of a static page (about/contact)."""
+    template_name = 'control/page_content.jinja'
+
+    def _context(self, saved_slug=None, active_form=None):
+        from .models import PageContent
+        from .forms import PageContentForm
+        about, _ = PageContent.objects.get_or_create(slug=PageContent.ABOUT)
+        contact, _ = PageContent.objects.get_or_create(slug=PageContent.CONTACT)
+        context = {
+            'about_form': PageContentForm(instance=about),
+            'contact_form': PageContentForm(instance=contact),
+            'saved_slug': saved_slug,
+        }
+        if active_form is not None:
+            context[f'{saved_slug}_form'] = active_form
+        return context
+
+    def get(self, request, **kwargs):
+        return render(request, self.template_name, self._context())
+
+    def post(self, request, slug):
+        from django.http import Http404
+        from .models import PageContent
+        from .forms import PageContentForm
+        from .services import invalidate_page_content_cache
+
+        if slug not in (PageContent.ABOUT, PageContent.CONTACT):
+            raise Http404
+        obj, _ = PageContent.objects.get_or_create(slug=slug)
+        form = PageContentForm(request.POST, instance=obj)
+        saved = False
+        if form.is_valid():
+            form.save()
+            invalidate_page_content_cache(slug)
+            saved = True
+        return render(request, self.template_name, self._context(
+            saved_slug=slug if saved else None, active_form=form,
+        ))

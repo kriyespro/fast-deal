@@ -5,55 +5,89 @@
 
 {% block content %}
 
+{% macro editor(slug, label, url_path, form, saved_slug) %}
+<div class="mc-card mb-6" x-data="{ mode: 'visual' }"
+     x-init="$nextTick(() => { $refs.visual_{{ slug }}.innerHTML = $refs.source_{{ slug }}.value })">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="font-outfit font-semibold text-navy">{{ label }} — {{ url_path }}</h3>
+        <a href="https://propsurat.com{{ url_path }}" target="_blank" class="text-xs text-orange hover:underline">View page</a>
+    </div>
+
+    {% if saved_slug == slug %}
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
+        ✓ Saved — changes are live now.
+    </div>
+    {% elif form.errors %}
+    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
+        ✗ Not saved — {{ form.body_html.errors|join(', ') }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url('pages_admin:page_content_save', slug) }}">
+        {{ csrf_input }}
+
+        <div class="flex items-center gap-1 mb-2 p-1.5 bg-slate-50 border border-slate-200 rounded-lg flex-wrap"
+             x-show="mode === 'visual'">
+            <button type="button" @click="document.execCommand('bold')" title="Bold" class="editor-btn"><i class="ph-bold ph-text-b"></i></button>
+            <button type="button" @click="document.execCommand('italic')" title="Italic" class="editor-btn"><i class="ph-bold ph-text-italic"></i></button>
+            <button type="button" @click="document.execCommand('underline')" title="Underline" class="editor-btn"><i class="ph-bold ph-text-underline"></i></button>
+            <span class="w-px h-5 bg-slate-200 mx-1"></span>
+            <button type="button" @click="document.execCommand('formatBlock', false, 'h2')" title="Heading" class="editor-btn text-sm font-bold">H2</button>
+            <button type="button" @click="document.execCommand('formatBlock', false, 'h3')" title="Subheading" class="editor-btn text-sm font-bold">H3</button>
+            <button type="button" @click="document.execCommand('formatBlock', false, 'p')" title="Paragraph" class="editor-btn text-sm">¶</button>
+            <span class="w-px h-5 bg-slate-200 mx-1"></span>
+            <button type="button" @click="document.execCommand('insertUnorderedList')" title="Bullet list" class="editor-btn"><i class="ph-bold ph-list-bullets"></i></button>
+            <button type="button" @click="document.execCommand('insertOrderedList')" title="Numbered list" class="editor-btn"><i class="ph-bold ph-list-numbers"></i></button>
+            <span class="w-px h-5 bg-slate-200 mx-1"></span>
+            <button type="button" @click="let u = prompt('Link URL:'); if (u) document.execCommand('createLink', false, u)" title="Link" class="editor-btn"><i class="ph-bold ph-link-simple"></i></button>
+            <button type="button" @click="document.execCommand('unlink')" title="Remove link" class="editor-btn"><i class="ph-bold ph-link-break"></i></button>
+            <button type="button" @click="let u = prompt('Image URL:'); if (u) document.execCommand('insertImage', false, u)" title="Image" class="editor-btn"><i class="ph-bold ph-image"></i></button>
+            <span class="w-px h-5 bg-slate-200 mx-1"></span>
+            <button type="button" @click="document.execCommand('undo')" title="Undo" class="editor-btn"><i class="ph-bold ph-arrow-counter-clockwise"></i></button>
+            <button type="button" @click="document.execCommand('redo')" title="Redo" class="editor-btn"><i class="ph-bold ph-arrow-clockwise"></i></button>
+            <span class="flex-1"></span>
+            <button type="button"
+                    @click="$refs.source_{{ slug }}.value = $refs.visual_{{ slug }}.innerHTML; mode = 'source'"
+                    class="editor-btn text-xs font-semibold"><i class="ph-bold ph-code"></i> View HTML</button>
+        </div>
+
+        <div x-show="mode === 'source'" class="flex justify-end mb-2">
+            <button type="button"
+                    @click="$refs.visual_{{ slug }}.innerHTML = $refs.source_{{ slug }}.value; mode = 'visual'"
+                    class="editor-btn text-xs font-semibold"><i class="ph-bold ph-eye"></i> Back to Visual</button>
+        </div>
+
+        <div x-ref="visual_{{ slug }}"
+             x-show="mode === 'visual'"
+             @input="$refs.source_{{ slug }}.value = $refs.visual_{{ slug }}.innerHTML"
+             contenteditable="true"
+             class="prose prose-sm max-w-none min-h-[420px] max-h-[600px] overflow-y-auto rounded-lg border border-slate-200 px-4 py-3 focus:outline-none focus:border-orange-500"></div>
+
+        <textarea x-ref="source_{{ slug }}" name="body_html" x-show="mode === 'source'"
+                  class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:border-orange-500"
+                  rows="22">{{ form.body_html.value() or '' }}</textarea>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="ph-bold ph-floppy-disk"></i> Save {{ label }}
+        </button>
+    </form>
+</div>
+{% endmacro %}
+
 <p class="text-sm text-muted mb-6">
-    Raw HTML for each page's body — replaces everything below the header. Saved content is trusted and rendered
-    as-is, so only edit this if you're comfortable with HTML.
+    Edit visually like a normal document, or hit "View HTML" to edit the raw markup directly for layout changes.
 </p>
 
-<div class="mc-card mb-6">
-    <div class="flex items-center justify-between mb-4">
-        <h3 class="font-outfit font-semibold text-navy">About — /about/</h3>
-        <a href="https://propsurat.com/about/" target="_blank" class="text-xs text-orange hover:underline">View page</a>
-    </div>
-    {% if saved_slug == 'about' %}
-    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
-        ✓ Saved — changes are live now.
-    </div>
-    {% elif about_form.errors %}
-    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
-        ✗ Not saved — {{ about_form.body_html.errors|join(', ') }}
-    </div>
-    {% endif %}
-    <form method="post" action="{{ url('pages_admin:page_content_save', 'about') }}">
-        {{ csrf_input }}
-        {{ about_form.body_html }}
-        <button type="submit" class="btn btn-primary mt-3">
-            <i class="ph-bold ph-floppy-disk"></i> Save About
-        </button>
-    </form>
-</div>
+{{ editor('about', 'About', '/about/', about_form, saved_slug) }}
+{{ editor('contact', 'Contact', '/contact/', contact_form, saved_slug) }}
 
-<div class="mc-card">
-    <div class="flex items-center justify-between mb-4">
-        <h3 class="font-outfit font-semibold text-navy">Contact — /contact/</h3>
-        <a href="https://propsurat.com/contact/" target="_blank" class="text-xs text-orange hover:underline">View page</a>
-    </div>
-    {% if saved_slug == 'contact' %}
-    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm font-medium">
-        ✓ Saved — changes are live now.
-    </div>
-    {% elif contact_form.errors %}
-    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
-        ✗ Not saved — {{ contact_form.body_html.errors|join(', ') }}
-    </div>
-    {% endif %}
-    <form method="post" action="{{ url('pages_admin:page_content_save', 'contact') }}">
-        {{ csrf_input }}
-        {{ contact_form.body_html }}
-        <button type="submit" class="btn btn-primary mt-3">
-            <i class="ph-bold ph-floppy-disk"></i> Save Contact
-        </button>
-    </form>
-</div>
+<style>
+.editor-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-width: 2rem; height: 2rem; padding: 0 .4rem; border-radius: .5rem;
+    color: #475569; font-size: .9rem;
+}
+.editor-btn:hover { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+</style>
 
 {% endblock %}

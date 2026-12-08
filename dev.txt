@@ -313,6 +313,15 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Page Content: visual rich-text editor instead of raw HTML box (2026-12-08):
+  templates/control/page_content.jinja — each of About/Contact now has a
+  contenteditable "visual" box (Bold/Italic/Underline/H2/H3/paragraph/
+  lists/link/image/undo/redo via document.execCommand, Alpine-driven
+  toolbar) with a "View HTML" toggle to drop into the raw textarea for
+  structural/layout edits. No backend change — same body_html field,
+  same PageContentForm/view/model; the two modes just stay synced into
+  the one textarea that actually gets POSTed.
+
 [DONE] Admin-editable page content: About + Contact (2026-12-08):
   New pages.PageContent model (slug + body_html) — one row per static page.
   Mission Control "Page Content" (sidebar, /admin/pages/) edits raw HTML

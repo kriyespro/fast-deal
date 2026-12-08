@@ -313,6 +313,21 @@ Changes per migrated page:
   - Listing cards show photo-count badge when >1 image
   - Live already has seeded image rows — redeploy to serve files
 
+[DONE] Fix homepage nav bypassing branding system (2026-12-08):
+  BUG: branding logo/site_name/tagline/menu saved fine in DB and admin form
+  reflected it, but homepage nav never changed. ROOT CAUSE: templates/pages/
+  index.jinja defines its own {% block nav %} (custom scroll-transparent
+  hero nav), overriding base.jinja's default nav block that includes
+  components/nav.jinja — so index.jinja's nav was fully hardcoded, never
+  wired to site_settings()/menu_items(). Every other page uses the shared
+  default block and was already correct.
+  FIX: index.jinja's nav block (desktop + mobile) now reads site_settings()
+  for logo/site_name/tagline and loops menu_items() for links, same as
+  components/nav.jinja, keeping its distinct scroll/transparent styling.
+  Also ruled out during investigation (both fine, not the cause): Redis
+  cache sharing across gunicorn's 3 workers (REDIS_URL correctly set), and
+  nginx-level caching (propsurat.conf has no proxy_cache).
+
 [DONE] Fix branding logo save crash — FileNotFoundError on stale FieldFile (2026-12-04):
   PRODUCTION ERROR (property.krizn.com): FileNotFoundError at /admin/branding/ —
   "[Errno 2] No such file or directory: '/app/data/sites/531/media/branding/

@@ -29,21 +29,24 @@
      class="fixed w-full z-50 transition-all duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
+            {% set settings = site_settings() %}
             <a href="{{ url('home') }}" class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-orange flex items-center justify-center shadow-md">
-                    <i class="ph-fill ph-house-line text-white text-xl"></i>
-                </div>
+                {% if settings.logo %}
+                    <img src="{{ settings.logo.url }}" alt="{{ settings.site_name }}" class="w-10 h-10 rounded-xl object-cover shadow-md">
+                {% else %}
+                    <div class="w-10 h-10 rounded-xl bg-orange flex items-center justify-center shadow-md">
+                        <i class="ph-fill ph-house-line text-white text-xl"></i>
+                    </div>
+                {% endif %}
                 <div>
-                    <span class="font-outfit text-xl font-800 leading-none" :class="scrolled ? 'text-navy' : 'text-white'">Prop<span class="text-orange">Surat</span></span>
-                    <div class="text-[9px] font-semibold tracking-[.15em] uppercase" :class="scrolled ? 'text-muted' : 'text-white/70'">Surat Property Portal</div>
+                    <span class="font-outfit text-xl font-800 leading-none" :class="scrolled ? 'text-navy' : 'text-white'">{{ settings.site_name }}</span>
+                    <div class="text-[9px] font-semibold tracking-[.15em] uppercase" :class="scrolled ? 'text-muted' : 'text-white/70'">{{ settings.tagline }}</div>
                 </div>
             </a>
             <div class="hidden lg:flex items-center gap-6">
-                <a href="{{ url('listings') }}" class="text-sm font-medium transition-colors" :class="scrolled ? 'text-slate-600 hover:text-orange' : 'text-white/90 hover:text-orange'">Buy</a>
-                <a href="{{ url('listings') }}" class="text-sm font-medium transition-colors" :class="scrolled ? 'text-slate-600 hover:text-orange' : 'text-white/90 hover:text-orange'">Rent</a>
-                <a href="{{ url('neighborhoods') }}" class="text-sm font-medium transition-colors" :class="scrolled ? 'text-slate-600 hover:text-orange' : 'text-white/90 hover:text-orange'">Localities</a>
-                <a href="{{ url('agents') }}" class="text-sm font-medium transition-colors" :class="scrolled ? 'text-slate-600 hover:text-orange' : 'text-white/90 hover:text-orange'">Brokers</a>
-                <a href="{{ url('about') }}" class="text-sm font-medium transition-colors" :class="scrolled ? 'text-slate-600 hover:text-orange' : 'text-white/90 hover:text-orange'">About</a>
+                {% for item in menu_items() %}
+                <a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %} class="text-sm font-medium transition-colors" :class="scrolled ? 'text-slate-600 hover:text-orange' : 'text-white/90 hover:text-orange'">{{ item.label }}</a>
+                {% endfor %}
             </div>
             <div class="hidden lg:flex items-center gap-3">
                 {% if request.user.is_authenticated %}
@@ -66,11 +69,9 @@
     </div>
     <div x-show="mobileMenu" x-transition class="lg:hidden bg-white border-t border-slate-100 shadow-xl">
         <div class="px-4 py-4 space-y-1">
-            <a href="{{ url('listings') }}" class="block py-3 px-4 rounded-lg text-slate-700 hover:bg-orange/5 hover:text-orange font-medium">Buy Property</a>
-            <a href="{{ url('listings') }}" class="block py-3 px-4 rounded-lg text-slate-700 hover:bg-orange/5 hover:text-orange font-medium">Rent Property</a>
-            <a href="{{ url('neighborhoods') }}" class="block py-3 px-4 rounded-lg text-slate-700 hover:bg-orange/5 hover:text-orange font-medium">Localities</a>
-            <a href="{{ url('agents') }}" class="block py-3 px-4 rounded-lg text-slate-700 hover:bg-orange/5 hover:text-orange font-medium">Brokers</a>
-            <a href="{{ url('about') }}" class="block py-3 px-4 rounded-lg text-slate-700 hover:bg-orange/5 hover:text-orange font-medium">About Us</a>
+            {% for item in menu_items() %}
+            <a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %} class="block py-3 px-4 rounded-lg text-slate-700 hover:bg-orange/5 hover:text-orange font-medium">{{ item.label }}</a>
+            {% endfor %}
             <div class="flex gap-3 pt-3 border-t border-slate-100">
                 <a href="{{ url('login') }}" class="flex-1 text-center py-2.5 border border-slate-300 rounded-xl text-navy font-semibold text-sm">Login</a>
                 <a href="{{ url('register') }}" class="flex-1 text-center py-2.5 btn-primary rounded-xl font-semibold text-sm">Register</a>
